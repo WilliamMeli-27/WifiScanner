@@ -1,0 +1,9 @@
+<!-- Dans le fichier Info.plist existant, ajouter ces entrées : -->
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>L'accès à la localisation est requis pour scanner les réseaux WiFi.</string>
+
+<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+<string>L'accès à la localisation est requis pour scanner les réseaux WiFi.</string>
+
+<key>NSLocalNetworkUsageDescription</key>
+<string>L'accès au réseau local est nécessaire pour détecter les appareils WiFi.</string>
