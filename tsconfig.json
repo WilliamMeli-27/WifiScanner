@@ -1,8 +1,28 @@
 {
-  "extends": "@react-native/typescript-config",
   "compilerOptions": {
-    "types": ["jest"]
+    "target": "esnext",
+    "module": "commonjs",
+    "lib": ["es2017"],
+    "jsx": "react-native",
+    "strict": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "moduleResolution": "bundler",
+    "ignoreDeprecations": "6.0",
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "baseUrl": ".",
+    "paths": {
+      "@bridge/*":     ["src/bridge/*"],
+      "@types/*":      ["src/types/*"],
+      "@services/*":   ["src/services/*"],
+      "@store/*":      ["src/store/*"],
+      "@screens/*":    ["src/screens/*"],
+      "@components/*": ["src/components/*"],
+      "@hooks/*":      ["src/hooks/*"]
+    }
   },
-  "include": ["**/*.ts", "**/*.tsx"],
-  "exclude": ["**/node_modules", "**/Pods"]
+  "include": ["src/**/*", "index.js"],
+  "exclude": ["node_modules"]
 }
