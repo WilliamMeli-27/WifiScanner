@@ -15,7 +15,7 @@ import { WifiHistory } from '../types/wifi.types'
 
 export const HistoryScreen: React.FC = () => {
   const navigation = useNavigation<any>()
-  const { entries } = useWifiHistory()
+  const { entries, erreur, loading } = useWifiHistory()
 
   const formatDate = (date: any) => {
     try {
@@ -39,9 +39,26 @@ export const HistoryScreen: React.FC = () => {
     })
   }
 
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.emptyContainer}>
+          <Text style={styles.emptyText}>Chargement...</Text>
+        </View>
+      </SafeAreaView>
+    )
+  }
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
+        {erreur && (
+          <View style={styles.errorContainer}>
+            <Text style={styles.errorText}>
+              Impossible de charger l'historique : {erreur}
+            </Text>
+          </View>
+        )}
         <FlatList
           data={entries}
           keyExtractor={(item) => item.id}
@@ -170,6 +187,19 @@ const styles = StyleSheet.create({
     color: '#64748B',
     textAlign: 'center',
     lineHeight: 20,
+  },
+  errorContainer: {
+    backgroundColor: '#FEF2F2',
+    borderColor: '#FECACA',
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 12,
+  },
+  errorText: {
+    color: '#991B1B',
+    fontSize: 13,
+    fontWeight: '500',
   },
 })
 

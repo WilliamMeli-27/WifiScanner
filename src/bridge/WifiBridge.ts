@@ -56,31 +56,61 @@ export const WifiBridge = {
     }
   },
 
-  connecter: async (_ssid: string, _password: string): Promise<boolean> =>
-    activeWifiModule.connecter(_ssid, _password),
+  connecter: async (ssid: string, password: string): Promise<boolean> => {
+    console.log('[WifiBridge] connecter() appelé pour:', ssid)
+    try {
+      const result = await activeWifiModule.connecter(ssid, password)
+      console.log('[WifiBridge] connecter() résultat:', result)
+      return result
+    } catch (e: any) {
+      console.error('[WifiBridge] connecter() erreur:', e.message)
+      throw e
+    }
+  },
 
   getHistorique: async (): Promise<WifiHistory[]> => {
-    const raw: any[] = await activeWifiModule.getHistorique()
-    return raw.map(r => ({
-      id:          String(r.id),
-      ssid:        r.ssid,
-      bssid:       r.bssid     ?? '',
-      security:    r.security  ?? 'WPA2',
-      connectedAt: String(r.connectedAt),
-    }))
+    console.log('[WifiBridge] getHistorique() appelé')
+    try {
+      const raw: any[] = await activeWifiModule.getHistorique()
+      if (!raw) {
+        console.warn('[WifiBridge] getHistorique() a retourné null/undefined')
+        return []
+      }
+      const mapped = raw.map(r => ({
+        id:          String(r.id),
+        ssid:        r.ssid,
+        bssid:       r.bssid     ?? '',
+        security:    r.security  ?? 'WPA2',
+        connectedAt: String(r.connectedAt),
+      }))
+      console.log('[WifiBridge] getHistorique() résultats:', mapped.length, 'entrées')
+      return mapped
+    } catch (e: any) {
+      console.error('[WifiBridge] getHistorique() erreur:', e.message)
+      throw e
+    }
   },
 
   reseauActuel: async (): Promise<WifiNetwork | null> => {
-    const raw = await activeWifiModule.reseauActuel()
-    if (!raw) return null
-    return {
-      ssid:        raw.ssid,
-      bssid:       raw.bssid    ?? '',
-      signal:      raw.signal   ?? -65,
-      security:    raw.security ?? 'WPA2',
-      frequency:   2400,
-      isConnected: true,
-      isKnown:     true,
+    console.log('[WifiBridge] reseauActuel() appelé')
+    try {
+      const raw = await activeWifiModule.reseauActuel()
+      if (!raw) {
+        console.log('[WifiBridge] reseauActuel() aucun réseau actuel')
+        return null
+      }
+      return {
+        ssid:        raw.ssid,
+        bssid:       raw.bssid    ?? '',
+        signal:      raw.signal   ?? -65,
+        security:    raw.security ?? 'WPA2',
+        frequency:   2400,
+        isConnected: true,
+        isKnown:     true,
+      }
+    } catch (e: any) {
+      console.error('[WifiBridge] reseauActuel() erreur:', e.message)
+      throw e
     }
   },
 }

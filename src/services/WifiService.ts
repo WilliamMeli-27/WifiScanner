@@ -36,8 +36,24 @@ export const WifiService = {
   },
 
   connecter: async (ssid: string, password: string): Promise<boolean> => {
-    return WifiBridge.connecter(ssid, password)
+    console.log('[WifiService] Connexion à:', ssid)
+    try {
+      const result = await WifiBridge.connecter(ssid, password)
+      console.log('[WifiService] Connexion réussie:', ssid)
+      return result
+    } catch (e: any) {
+      const message = e.message || 'Erreur inconnue lors de la connexion'
+      console.error('[WifiService] Erreur connexion:', message)
+      throw e
+    }
   },
 
-  reseauActuel: () => WifiBridge.reseauActuel(),
+  reseauActuel: async () => {
+    try {
+      return await WifiBridge.reseauActuel()
+    } catch (e: any) {
+      console.error('[WifiService] Erreur reseauActuel:', e.message)
+      throw e
+    }
+  },
 }
