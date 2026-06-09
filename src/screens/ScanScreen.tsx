@@ -9,8 +9,11 @@ import { useNavigation }     from '@react-navigation/native'
 import { useWifiScan }       from '../hooks/useWifiScan'
 import { useWifiPermissions } from '../hooks/useWifiPermissions'
 import { WifiCard }          from '../components/WifiCard'
+import { EmptyState }        from '../components/EmptyState'
 import { ScanNavProp }       from '../types/navigation.types'
 import { WifiNetwork }       from '../types/wifi.types'
+import { layoutStyles, feedbackStyles } from '../styles/commonStyles'
+import { colors, spacing }   from '../styles/theme'
 
 const ScanScreen: React.FC = () => {
 
@@ -38,7 +41,7 @@ const ScanScreen: React.FC = () => {
   // Écran de permission refusée
   if (status === 'denied' || status === 'blocked') {
     return (
-      <SafeAreaView style={styles.safeArea}>
+      <SafeAreaView style={layoutStyles.safeArea}>
         <View style={styles.permissionContainer}>
           <Text style={styles.permissionIcon}>📍</Text>
           <Text style={styles.permissionTitle}>
@@ -62,8 +65,8 @@ const ScanScreen: React.FC = () => {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
+    <SafeAreaView style={layoutStyles.safeArea}>
+      <View style={layoutStyles.container}>
 
         {/* Header */}
         <View style={styles.header}>
@@ -93,8 +96,8 @@ const ScanScreen: React.FC = () => {
 
         {/* Statut permission */}
         {status === 'checking' && (
-          <View style={styles.infoContainer}>
-            <Text style={styles.infoText}>
+          <View style={feedbackStyles.infoContainer}>
+            <Text style={feedbackStyles.infoText}>
               🔐 Vérification des permissions...
             </Text>
           </View>
@@ -102,8 +105,8 @@ const ScanScreen: React.FC = () => {
 
         {/* Erreur */}
         {erreur && (
-          <View style={styles.errorContainer}>
-            <Text style={styles.errorText}>⚠️ {erreur}</Text>
+          <View style={feedbackStyles.errorContainer}>
+            <Text style={feedbackStyles.errorText}>⚠️ {erreur}</Text>
           </View>
         )}
 
@@ -119,25 +122,15 @@ const ScanScreen: React.FC = () => {
           )}
           refreshing={scanning}
           onRefresh={handleScan}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={layoutStyles.listContent}
           ListEmptyComponent={
             !scanning && status === 'granted' ? (
-              <View style={styles.emptyContainer}>
-                <Text style={styles.emptyText}>
-                  Aucun réseau WiFi trouvé.
-                </Text>
-                <Text style={styles.emptyHint}>
-                  Assure-toi d'être à portée de réseaux WiFi
-                </Text>
-                <TouchableOpacity
-                  style={styles.retryButton}
-                  onPress={handleScan}
-                >
-                  <Text style={styles.retryButtonText}>
-                    Relancer la recherche
-                  </Text>
-                </TouchableOpacity>
-              </View>
+              <EmptyState
+                title="Aucun réseau WiFi trouvé."
+                subtitle="Assure-toi d'être à portée de réseaux WiFi"
+                actionLabel="Relancer la recherche"
+                onAction={handleScan}
+              />
             ) : null
           }
         />
@@ -147,47 +140,39 @@ const ScanScreen: React.FC = () => {
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: '#F8FAFC',
-  },
-  container: {
-    flex: 1,
-    padding: 16,
-  },
   // ── Permission ──────────────────────────────────
   permissionContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 32,
+    padding: spacing.xxxl,
   },
   permissionIcon: {
     fontSize: 64,
-    marginBottom: 16,
+    marginBottom: spacing.lg,
   },
   permissionTitle: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#1E293B',
-    marginBottom: 12,
+    color: colors.headerBg,
+    marginBottom: spacing.md,
     textAlign: 'center',
   },
   permissionText: {
     fontSize: 15,
-    color: '#64748B',
+    color: colors.textMuted,
     textAlign: 'center',
     lineHeight: 22,
-    marginBottom: 24,
+    marginBottom: spacing.xxl,
   },
   permissionButton: {
-    backgroundColor: '#2563EB',
+    backgroundColor: colors.primary,
     paddingVertical: 14,
-    paddingHorizontal: 32,
+    paddingHorizontal: spacing.xxxl,
     borderRadius: 12,
   },
   permissionButtonText: {
-    color: '#FFFFFF',
+    color: colors.white,
     fontWeight: '700',
     fontSize: 16,
   },
@@ -196,90 +181,33 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: spacing.lg,
   },
   subtitle: {
     fontSize: 14,
-    color: '#64748B',
+    color: colors.textMuted,
     fontWeight: '600',
   },
   actions: {
     flexDirection: 'row',
-    gap: 8,
+    gap: spacing.sm,
   },
   actionButton: {
-    backgroundColor: '#E2E8F0',
-    paddingVertical: 8,
-    paddingHorizontal: 12,
+    backgroundColor: colors.borderMedium,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
     borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
   },
   refreshButton: {
-    backgroundColor: '#2563EB',
+    backgroundColor: colors.primary,
     minWidth: 80,
   },
   actionButtonText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#1E293B',
-  },
-  // ── Info / Erreur ────────────────────────────────
-  infoContainer: {
-    backgroundColor: '#EFF6FF',
-    borderColor: '#BFDBFE',
-    borderWidth: 1,
-    padding: 12,
-    borderRadius: 8,
-    marginBottom: 16,
-  },
-  infoText: {
-    color: '#1D4ED8',
-    fontSize: 14,
-  },
-  errorContainer: {
-    backgroundColor: '#FEE2E2',
-    borderColor: '#FCA5A5',
-    borderWidth: 1,
-    padding: 12,
-    borderRadius: 8,
-    marginBottom: 16,
-  },
-  errorText: {
-    color: '#B91C1C',
-    fontSize: 14,
-    fontWeight: '500',
-  },
-  // ── Liste ────────────────────────────────────────
-  listContent: {
-    paddingBottom: 24,
-  },
-  emptyContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 60,
-  },
-  emptyText: {
-    fontSize: 15,
-    color: '#64748B',
-    marginBottom: 8,
-  },
-  emptyHint: {
-    fontSize: 13,
-    color: '#94A3B8',
-    marginBottom: 16,
-    textAlign: 'center',
-  },
-  retryButton: {
-    backgroundColor: '#2563EB',
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 8,
-  },
-  retryButtonText: {
-    color: '#FFFFFF',
-    fontWeight: '600',
-    fontSize: 14,
+    color: colors.headerBg,
   },
 })
 

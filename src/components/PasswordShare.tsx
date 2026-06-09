@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  TextInput,
   TouchableOpacity,
   Clipboard,
   Alert,
@@ -11,6 +10,9 @@ import {
 import QRCode from 'react-native-qrcode-svg'
 import { ShareService } from '../services/ShareService'
 import { SecurityType } from '../types/wifi.types'
+import { PasswordInput } from './PasswordInput'
+import { cardStyles, buttonStyles } from '../styles/commonStyles'
+import { colors, spacing } from '../styles/theme'
 
 interface Props {
   initialSsid: string
@@ -23,7 +25,6 @@ export const PasswordShare: React.FC<Props> = ({
 }) => {
   const [password, setPassword] = useState(initialPassword)
   const [security, setSecurity] = useState<SecurityType>('WPA2')
-  const [showPassword, setShowPassword] = useState(false)
 
   const qrValue = ShareService.genererQr(initialSsid, password, security)
 
@@ -46,31 +47,22 @@ export const PasswordShare: React.FC<Props> = ({
   }
 
   return (
-    <View style={styles.card}>
+    <View style={[cardStyles.card, styles.card]}>
       <Text style={styles.ssidTitle}>SSID : {initialSsid}</Text>
 
-      {/* Password Input or Display */}
+      {/* Password Input */}
       <View style={styles.fieldContainer}>
         <Text style={styles.label}>Mot de passe :</Text>
-        <View style={styles.inputWrapper}>
-          <TextInput
-            style={styles.input}
-            placeholder="Saisir le mot de passe"
-            placeholderTextColor="#94A3B8"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry={!showPassword}
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
-          <TouchableOpacity
-            style={styles.actionIcon}
-            onPress={() => setShowPassword(!showPassword)}
-          >
-            <Text style={styles.iconText}>{showPassword ? '🙈' : '👁️'}</Text>
-          </TouchableOpacity>
+        <View style={styles.inputRow}>
+          <View style={styles.inputWrapper}>
+            <PasswordInput
+              value={password}
+              onChangeText={setPassword}
+              placeholder="Saisir le mot de passe"
+            />
+          </View>
           {password ? (
-            <TouchableOpacity style={styles.actionIcon} onPress={handleCopyPassword}>
+            <TouchableOpacity style={styles.copyIcon} onPress={handleCopyPassword}>
               <Text style={styles.iconText}>📋</Text>
             </TouchableOpacity>
           ) : null}
@@ -84,8 +76,8 @@ export const PasswordShare: React.FC<Props> = ({
             <QRCode
               value={qrValue}
               size={180}
-              color="#0F172A"
-              backgroundColor="#FFFFFF"
+              color={colors.textPrimary}
+              backgroundColor={colors.white}
             />
             <Text style={styles.qrHint}>
               Scannez ce QR Code avec l'appareil photo pour vous connecter automatiquement
@@ -102,11 +94,11 @@ export const PasswordShare: React.FC<Props> = ({
 
       {/* Share CTA */}
       <TouchableOpacity
-        style={[styles.shareButton, !password && styles.disabledShareButton]}
+        style={[buttonStyles.share, !password && buttonStyles.shareDisabled, styles.shareButton]}
         onPress={handleSystemShare}
         disabled={!password}
       >
-        <Text style={styles.shareButtonText}>📤 Partager par texte</Text>
+        <Text style={buttonStyles.shareText}>📤 Partager par texte</Text>
       </TouchableOpacity>
     </View>
   )
@@ -114,51 +106,35 @@ export const PasswordShare: React.FC<Props> = ({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#FFFFFF',
     borderRadius: 20,
-    padding: 24,
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    elevation: 4,
-    borderWidth: 1,
-    borderColor: '#F1F5F9',
+    padding: spacing.xxl,
   },
   ssidTitle: {
     fontSize: 20,
     fontWeight: '800',
-    color: '#0F172A',
+    color: colors.textPrimary,
     textAlign: 'center',
-    marginBottom: 20,
+    marginBottom: spacing.xl,
   },
   fieldContainer: {
-    marginBottom: 20,
+    marginBottom: spacing.xl,
   },
   label: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#64748B',
+    color: colors.textMuted,
     marginBottom: 6,
   },
-  inputWrapper: {
+  inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    borderRadius: 12,
-    backgroundColor: '#F8FAFC',
-    paddingHorizontal: 12,
+    gap: spacing.sm,
   },
-  input: {
+  inputWrapper: {
     flex: 1,
-    height: 48,
-    fontSize: 15,
-    color: '#0F172A',
   },
-  actionIcon: {
-    padding: 8,
-    marginLeft: 4,
+  copyIcon: {
+    padding: spacing.sm,
   },
   iconText: {
     fontSize: 16,
@@ -166,16 +142,16 @@ const styles = StyleSheet.create({
   qrSection: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginVertical: 12,
+    marginVertical: spacing.md,
     minHeight: 220,
   },
   qrFrame: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    padding: 16,
+    backgroundColor: colors.white,
+    padding: spacing.lg,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: colors.borderLight,
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
@@ -184,9 +160,9 @@ const styles = StyleSheet.create({
   },
   qrHint: {
     fontSize: 11,
-    color: '#64748B',
+    color: colors.textMuted,
     textAlign: 'center',
-    marginTop: 12,
+    marginTop: spacing.md,
     maxWidth: 220,
     lineHeight: 16,
   },
@@ -194,34 +170,21 @@ const styles = StyleSheet.create({
     height: 200,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.inputBg,
     borderRadius: 16,
     borderStyle: 'dashed',
     borderWidth: 2,
     borderColor: '#CBD5E1',
-    paddingHorizontal: 24,
+    paddingHorizontal: spacing.xxl,
   },
   placeholderText: {
     textAlign: 'center',
     fontSize: 14,
-    color: '#64748B',
+    color: colors.textMuted,
     lineHeight: 20,
   },
   shareButton: {
-    backgroundColor: '#10B981',
-    height: 52,
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 12,
-  },
-  disabledShareButton: {
-    backgroundColor: '#A7F3D0',
-  },
-  shareButtonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '700',
+    marginTop: spacing.md,
   },
 })
 

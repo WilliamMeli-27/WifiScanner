@@ -12,6 +12,8 @@ import { NetworkDetailRouteProp } from '../types/navigation.types'
 import { SignalBar } from '../components/SignalBar'
 import { SecurityBadge } from '../components/SecurityBadge'
 import { formatFrequency, getSignalPercent } from '../types/wifi.types'
+import { layoutStyles, cardStyles, buttonStyles } from '../styles/commonStyles'
+import { colors, spacing } from '../styles/theme'
 
 export const NetworkDetailScreen: React.FC = () => {
   const route = useRoute<NetworkDetailRouteProp>()
@@ -21,8 +23,8 @@ export const NetworkDetailScreen: React.FC = () => {
   const signalPercent = getSignalPercent(reseau.signal)
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+    <SafeAreaView style={layoutStyles.safeArea}>
+      <ScrollView contentContainerStyle={layoutStyles.scrollContent}>
         <View style={styles.container}>
           {/* Main Card Header */}
           <View style={styles.headerCard}>
@@ -41,7 +43,7 @@ export const NetworkDetailScreen: React.FC = () => {
           </View>
 
           {/* Details Table */}
-          <View style={styles.detailsCard}>
+          <View style={[cardStyles.card, styles.detailsCard]}>
             <Text style={styles.sectionTitle}>Caractéristiques techniques</Text>
 
             <View style={styles.detailRow}>
@@ -74,7 +76,7 @@ export const NetworkDetailScreen: React.FC = () => {
 
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Réseau enregistré</Text>
-              <Text style={[styles.detailValue, { color: reseau.isKnown ? '#16A34A' : '#475569' }]}>
+              <Text style={[styles.detailValue, { color: reseau.isKnown ? colors.successDark : colors.textSecondary }]}>
                 {reseau.isKnown ? 'Oui' : 'Non'}
               </Text>
             </View>
@@ -84,23 +86,23 @@ export const NetworkDetailScreen: React.FC = () => {
           <View style={styles.actionsContainer}>
             {reseau.security !== 'OPEN' && (
               <TouchableOpacity
-                style={styles.shareBtn}
+                style={buttonStyles.share}
                 onPress={() =>
                   navigation.navigate('Share', {
                     ssid: reseau.ssid,
-                    password: '', // Password empty, the user can input it on ShareScreen
+                    password: '',
                   })
                 }
               >
-                <Text style={styles.shareBtnText}>📤 Partager les identifiants</Text>
+                <Text style={buttonStyles.shareText}>📤 Partager les identifiants</Text>
               </TouchableOpacity>
             )}
 
             <TouchableOpacity
-              style={styles.backBtn}
+              style={buttonStyles.secondary}
               onPress={() => navigation.navigate('Scan')}
             >
-              <Text style={styles.backBtnText}>Retour au scanner</Text>
+              <Text style={buttonStyles.secondaryText}>Retour au scanner</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -110,22 +112,15 @@ export const NetworkDetailScreen: React.FC = () => {
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: '#F8FAFC',
-  },
-  scrollContent: {
-    flexGrow: 1,
-  },
   container: {
     flex: 1,
-    padding: 24,
+    padding: spacing.xxl,
   },
   headerCard: {
-    backgroundColor: '#1E293B', // Premium Slate-800 Dark Header Card
+    backgroundColor: colors.headerBg,
     borderRadius: 16,
-    padding: 24,
-    marginBottom: 24,
+    padding: spacing.xxl,
+    marginBottom: spacing.xxl,
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.1,
@@ -138,19 +133,19 @@ const styles = StyleSheet.create({
   ssid: {
     fontSize: 24,
     fontWeight: '800',
-    color: '#FFFFFF',
-    marginBottom: 12,
+    color: colors.white,
+    marginBottom: spacing.md,
   },
   statusRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: spacing.md,
   },
   connectedIndicator: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#10B98120',
-    borderColor: '#10B981',
+    borderColor: colors.success,
     borderWidth: 1,
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -160,86 +155,50 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#10B981',
+    backgroundColor: colors.success,
     marginRight: 6,
   },
   connectedText: {
-    color: '#10B981',
+    color: colors.success,
     fontSize: 12,
     fontWeight: '700',
   },
   detailsCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 24,
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 12,
-    elevation: 2,
-    borderWidth: 1,
-    borderColor: '#F1F5F9',
+    marginBottom: spacing.xxl,
   },
   sectionTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#0F172A',
-    marginBottom: 16,
+    color: colors.textPrimary,
+    marginBottom: spacing.lg,
   },
   detailRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 12,
+    paddingVertical: spacing.md,
   },
   detailLabel: {
     fontSize: 14,
-    color: '#64748B',
+    color: colors.textMuted,
     fontWeight: '500',
   },
   detailValue: {
     fontSize: 14,
-    color: '#1E293B',
+    color: colors.headerBg,
     fontWeight: '600',
   },
   signalValueContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: spacing.sm,
   },
   divider: {
     height: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.borderLight,
   },
   actionsContainer: {
-    gap: 12,
-  },
-  shareBtn: {
-    backgroundColor: '#10B981',
-    height: 52,
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  shareBtnText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  backBtn: {
-    backgroundColor: '#FFFFFF',
-    height: 52,
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-  },
-  backBtnText: {
-    color: '#475569',
-    fontSize: 16,
-    fontWeight: '600',
+    gap: spacing.md,
   },
 })
 

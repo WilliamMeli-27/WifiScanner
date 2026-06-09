@@ -2,6 +2,7 @@ import React from 'react'
 import { NavigationContainer } from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import { RootStackParams } from '../types/navigation.types'
+import { colors } from '../styles/theme'
 
 // Screens
 import ScanScreen from '../screens/ScanScreen'
@@ -18,8 +19,8 @@ export const AppNavigator = () => {
       <Stack.Navigator
         initialRouteName="Scan"
         screenOptions={{
-          headerStyle: { backgroundColor: '#1E293B' }, // Premium Dark Slate
-          headerTintColor: '#FFFFFF',
+          headerStyle: { backgroundColor: colors.headerBg },
+          headerTintColor: colors.white,
           headerTitleStyle: { fontWeight: '700', fontSize: 18 },
           animation: 'slide_from_right',
         }}
