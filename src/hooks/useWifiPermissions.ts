@@ -73,7 +73,7 @@ export const useWifiPermissions = () => {
       return true
 
     } catch (error) {
-      console.error('[useWifiPermissions] Erreur:', error)
+      if (__DEV__) console.error('[useWifiPermissions] Erreur:', error)
       setStatus('denied')
       return false
     }

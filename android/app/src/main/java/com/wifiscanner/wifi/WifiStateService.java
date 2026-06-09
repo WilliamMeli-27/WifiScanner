@@ -1,9 +1,11 @@
 package com.wifiscanner.wifi;
 
 import android.app.Service;
+import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.net.wifi.WifiManager;
+import android.os.Build;
 import android.os.IBinder;
 
 public class WifiStateService extends Service {
@@ -13,18 +15,21 @@ public class WifiStateService extends Service {
   @Override
   public void onCreate() {
     super.onCreate();
-    // ← Initialiser le receiver dans onCreate, pas dans onStartCommand
     receiver = new WifiReceiver(null);
   }
 
   @Override
   public int onStartCommand(Intent intent, int flags, int startId) {
-    if (receiver != null) {  // ← null check simplifié
+    if (receiver != null) {
       IntentFilter filter = new IntentFilter();
       filter.addAction(WifiManager.SCAN_RESULTS_AVAILABLE_ACTION);
       filter.addAction(WifiManager.NETWORK_STATE_CHANGED_ACTION);
       filter.addAction(WifiManager.WIFI_STATE_CHANGED_ACTION);
-      registerReceiver(receiver, filter);
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
+      } else {
+        registerReceiver(receiver, filter);
+      }
     }
     return START_STICKY;
   }

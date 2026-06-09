@@ -20,7 +20,7 @@ export const useWifiScan = () => {
     // ✅ Écouter l'événement SCAN_COMPLETE UNIQUEMENT pour log/UI
     // ❌ NE PAS relancer scanner() depuis l'événement (boucle infinie!)
     const sub = WifiEvents.surScanTermine((_data) => {
-      console.log('[useWifiScan] SCAN_COMPLETE')
+      if (__DEV__) console.log('[useWifiScan] SCAN_COMPLETE')
     })
     return () => { sub.remove() }
   }, [])

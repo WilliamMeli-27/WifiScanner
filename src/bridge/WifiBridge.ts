@@ -5,7 +5,7 @@ export { WifiEvents } from './WifiEvents'
 const { WifiModule } = NativeModules
 
 if (!WifiModule) {
-  console.warn(
+  if (__DEV__) console.warn(
     '[WifiBridge] WifiModule introuvable.\n' +
     '→ Android : vérifier WifiPackage dans MainApplication\n' +
     '→ iOS : vérifier WifiModule.m et rebuild'
@@ -28,13 +28,13 @@ const activeWifiModule = WifiModule || {
 export const WifiBridge = {
 
   scanReseaux: async (): Promise<WifiNetwork[]> => {
-    console.log('[WifiBridge] scanReseaux() appelé')
+    if (__DEV__) console.log('[WifiBridge] scanReseaux() appelé')
     try {
       const raw: any[] = await activeWifiModule.scanReseaux()
-      console.log('[WifiBridge] scanReseaux() résultats bruts:', raw)
+      if (__DEV__) console.log('[WifiBridge] scanReseaux() résultats bruts:', raw)
       
       if (!raw || raw.length === 0) {
-        console.warn('[WifiBridge] Aucun réseau détecté')
+        if (__DEV__) console.warn('[WifiBridge] Aucun réseau détecté')
         return []
       }
 
@@ -48,10 +48,10 @@ export const WifiBridge = {
         isKnown:     r.isKnown     ?? false,
       })) as WifiNetwork[]
       
-      console.log('[WifiBridge] scanReseaux() mappés:', mapped.length, 'réseaux')
+      if (__DEV__) console.log('[WifiBridge] scanReseaux() mappés:', mapped.length, 'réseaux')
       return mapped
     } catch (e: any) {
-      console.error('[WifiBridge] scanReseaux() erreur:', e.message)
+      if (__DEV__) console.error('[WifiBridge] scanReseaux() erreur:', e.message)
       throw e
     }
   },

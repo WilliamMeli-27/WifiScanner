@@ -81,6 +81,9 @@ export const getSignalPercent = (dbm: number): number => {
 export const formatFrequency = (freq: FrequencyBand): string =>
   freq === 5000 ? '5 GHz' : '2.4 GHz'
 
+const escapeWifiField = (value: string): string =>
+  value.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/:/g, '\\:').replace(/"/g, '\\"')
+
 export const buildQrData = (ssid: string, password: string,
                              security: SecurityType): string =>
-  `WIFI:S:${ssid};T:${security === 'OPEN' ? 'nopass' : 'WPA'};P:${password};;`
+  `WIFI:S:${escapeWifiField(ssid)};T:${security === 'OPEN' ? 'nopass' : 'WPA'};P:${escapeWifiField(password)};;`
