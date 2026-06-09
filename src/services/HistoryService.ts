@@ -4,8 +4,13 @@ import { setHistory }      from '../store/historySlice'
 
 export const HistoryService = {
   charger: async () => {
-    const entries = await WifiBridge.getHistorique()
-    store.dispatch(setHistory(entries))
-    return entries
+    try {
+      const entries = await WifiBridge.getHistorique()
+      store.dispatch(setHistory(entries))
+      return entries
+    } catch (e: any) {
+      console.error('[HistoryService] Erreur lors du chargement:', e.message)
+      throw e
+    }
   },
 }
